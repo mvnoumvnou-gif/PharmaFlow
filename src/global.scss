@@ -1,0 +1,60 @@
+:root {
+  --emerald: #00C896;
+  --emerald-dark: #00A87E;
+  --emerald-glow: rgba(0,200,150,0.18);
+  --navy: #0B1120;
+  --navy2: #111827;
+  --navy3: #1A2538;
+  --navy4: #243044;
+  --text-primary: #F0F6FF;
+  --text-secondary: #8BA3C0;
+  --text-muted: #4A6480;
+  --border: rgba(255,255,255,0.07);
+  --orange: #FF8C42;
+  --blue: #4A9EFF;
+  --purple: #A78BFA;
+  --red: #FF5C7A;
+  --yellow: #FFD166;
+}
+
+
+
+
+
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import '@ionic/angular/css/palettes/dark.system.css';

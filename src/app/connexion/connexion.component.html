@@ -1,0 +1,501 @@
+<ion-content [fullscreen]="true">
+
+  <div class="app">
+
+    <!-- ========================= -->
+    <!-- HERO PAGE -->
+    <!-- ========================= -->
+
+    <div
+      class="hero-page"
+      *ngIf="currentPage === 'hero'"
+    >
+
+      <div class="hero">
+
+        <!-- LOGO -->
+
+        <div class="hero-logo">
+
+          <div class="hero-logo-icon">
+            💊
+          </div>
+
+          <div class="hero-logo-text">
+            Pharma<span>Flow</span>
+          </div>
+
+        </div>
+
+        <!-- TITRE -->
+
+        <h1 class="hero-title">
+
+          Vos médicaments
+
+          <span class="accent">
+            livrés rapidement
+          </span>
+
+        </h1>
+
+        <!-- BUTTON -->
+
+        <ion-button
+          expand="block"
+          class="btn btn-primary hero-btn"
+          (click)="goToLogin()"
+        >
+          Continuer
+        </ion-button>
+
+      </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- LOGIN -->
+    <!-- ========================= -->
+
+    <div
+      class="form-panel"
+      *ngIf="currentPage === 'login'"
+    >
+
+      <div class="view">
+
+        <!-- FLECHE -->
+
+        <div
+          class="back-button"
+          (click)="backToHero()"
+        >
+          ←
+        </div>
+
+        <!-- TITRE -->
+
+        <div class="form-header">
+
+          <div class="form-title">
+            Bienvenue 👋
+          </div>
+
+          <div class="form-subtitle">
+            Connectez-vous à votre espace PharmaFlow
+          </div>
+
+        </div>
+
+        <!-- EMAIL -->
+
+        <div class="input-group">
+
+          <div class="input-label">
+            Adresse email
+          </div>
+
+          <ion-input
+            class="input"
+            type="passwordType"
+            placeholder="********"
+          ></ion-input>
+
+        </div>
+
+        <!-- PASSWORD -->
+
+        <div class="input-group">
+
+          <div class="input-label">
+            Mot de passe
+          </div>
+
+          <div class="password-container">
+
+            <ion-input
+              class="input"
+              id="login-password"
+              type="password"
+              placeholder="********"
+            ></ion-input>
+
+            <ion-button
+              fill="clear"
+              class="input-toggle"
+              (click)="togglePwd()"
+            >
+              👁️
+            </ion-button>
+
+          </div>
+
+        </div>
+
+        <!-- CHECKBOX -->
+
+        <div class="remember-container">
+
+          <ion-checkbox
+            id="remember"
+          ></ion-checkbox>
+
+          <label for="remember">
+            Se souvenir de moi
+          </label>
+
+        </div>
+
+        <!-- BUTTON -->
+
+        <ion-button
+          expand="block"
+          class="btn btn-primary"
+          (click)="handleLogin()"
+        >
+          Se connecter
+        </ion-button>
+
+        <!-- REGISTER -->
+
+        <div class="register-text">
+
+          Vous n'avez pas de compte ?
+
+          <span
+            class="register-link"
+            (click)="goToRolePage()"
+          >
+            Créer un compte
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- CHOIX ROLE -->
+    <!-- ========================= -->
+
+    <div
+      class="form-panel"
+      *ngIf="currentPage === 'role'"
+    >
+
+      <div class="view">
+
+        <div
+          class="back-button"
+          (click)="backToLogin()"
+        >
+          ←
+        </div>
+
+        <div class="form-header">
+
+          <div class="form-title">
+            Créer votre compte
+          </div>
+
+          <div class="form-subtitle">
+            Sélectionnez votre profil
+          </div>
+
+        </div>
+
+        <!-- ROLES -->
+
+        <div class="role-selector">
+
+          <div
+            class="role-card"
+            [class.selected]="currentRole === 'client'"
+            (click)="selectRole('client')"
+          >
+
+            <div class="role-emoji">
+              👤
+            </div>
+
+            <div class="role-name">
+              Client
+            </div>
+
+          </div>
+
+          <div
+            class="role-card"
+            [class.selected]="currentRole === 'pharmacie'"
+            (click)="selectRole('pharmacie')"
+          >
+
+            <div class="role-emoji">
+              🏥
+            </div>
+
+            <div class="role-name">
+              Pharmacien
+            </div>
+
+          </div>
+
+          <div
+            class="role-card"
+            [class.selected]="currentRole === 'livreur'"
+            (click)="selectRole('livreur')"
+          >
+
+            <div class="role-emoji">
+              🛵
+            </div>
+
+            <div class="role-name">
+              Livreur
+            </div>
+
+          </div>
+
+        </div>
+
+        <ion-button
+          expand="block"
+          class="btn btn-primary"
+          (click)="goToRegisterStep1()"
+        >
+          Continuer
+        </ion-button>
+
+      </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- ETAPE 1 -->
+    <!-- ========================= -->
+
+    <div
+      class="form-panel"
+      *ngIf="currentPage === 'register-step-1'"
+    >
+
+      <div class="view">
+
+        <div
+          class="back-button"
+          (click)="goToRolePage()"
+        >
+          ←
+        </div>
+
+        <div class="form-header">
+
+          <div class="form-title">
+            Informations personnelles
+          </div>
+
+          <div class="form-subtitle">
+            Complétez vos informations
+          </div>
+
+        </div>
+
+        <div class="input-group">
+
+          <div class="input-label">
+            Nom
+          </div>
+
+          <ion-input
+            class="input"
+            type="text"
+            placeholder="Votre nom"
+          ></ion-input>
+
+        </div>
+
+        <div class="input-group">
+
+          <div class="input-label">
+            Prénom
+          </div>
+
+          <ion-input
+            class="input"
+            type="text"
+            placeholder="Votre prénom"
+          ></ion-input>
+
+        </div>
+
+        <div class="input-group">
+
+          <div class="input-label">
+            Date de naissance
+          </div>
+
+          <ion-input
+            class="input"
+            type="date"
+          ></ion-input>
+
+        </div>
+
+        <ion-button
+          expand="block"
+          class="btn btn-primary"
+          (click)="goToRegisterStep2()"
+        >
+          Suivant
+        </ion-button>
+
+      </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- ETAPE 2 -->
+    <!-- ========================= -->
+
+    <div
+      class="form-panel"
+      *ngIf="currentPage === 'register-step-2'"
+    >
+
+      <div class="view">
+
+        <div
+          class="back-button"
+          (click)="goToRegisterStep1()"
+        >
+          ←
+        </div>
+
+        <div class="form-header">
+
+          <div class="form-title">
+            Coordonnées
+          </div>
+
+          <div class="form-subtitle">
+            Ajoutez vos informations de contact
+          </div>
+
+        </div>
+
+        <div class="input-group">
+
+          <div class="input-label">
+            Numéro de téléphone
+          </div>
+
+          <ion-input
+            class="input"
+            type="tel"
+            placeholder="+225 07 00 00 00 00"
+          ></ion-input>
+
+        </div>
+
+        <div class="input-group">
+
+          <div class="input-label">
+            Adresse email
+          </div>
+
+          <ion-input
+            class="input"
+            type="email"
+            placeholder="exemple@gmail.com"
+          ></ion-input>
+
+        </div>
+
+        <ion-button
+          expand="block"
+          class="btn btn-primary"
+          (click)="goToOtpPage()"
+        >
+          Vérification du numéro
+        </ion-button>
+
+      </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- OTP -->
+    <!-- ========================= -->
+
+    <div
+      class="form-panel"
+      *ngIf="currentPage === 'otp'"
+    >
+
+      <div class="view">
+
+        <div
+          class="back-button"
+          (click)="goToRegisterStep2()"
+        >
+          ←
+        </div>
+
+        <div class="form-header">
+
+          <div class="form-title">
+            Vérification OTP
+          </div>
+
+          <div class="form-subtitle">
+            Entrez le code envoyé sur votre numéro
+          </div>
+
+        </div>
+
+        <!-- OTP -->
+
+        <div class="otp-container">
+
+          <ion-input
+            class="otp-input"
+            type="text"
+            maxlength="1"
+          ></ion-input>
+
+          <ion-input
+            class="otp-input"
+            type="text"
+            maxlength="1"
+          ></ion-input>
+
+          <ion-input
+            class="otp-input"
+            type="text"
+            maxlength="1"
+          ></ion-input>
+
+          <ion-input
+            class="otp-input"
+            type="text"
+            maxlength="1"
+          ></ion-input>
+
+        </div>
+
+        <ion-button
+          expand="block"
+          class="btn btn-primary"
+          (click)="verifyOtp()"
+        >
+          Vérifier
+        </ion-button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</ion-content>

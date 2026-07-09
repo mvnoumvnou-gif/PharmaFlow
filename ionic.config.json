@@ -1,0 +1,7 @@
+{
+  "name": "PharmaPlus",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

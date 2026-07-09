@@ -1,0 +1,546 @@
+<div class="app-root">
+
+  <!-- ══ MODAL SCAN ══ -->
+  <div class="modal-overlay" [class.open]="modalOuvert === 'scan'" (click)="fermerModal()">
+    <div class="modal-sheet" (click)="$event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">📄 Scanner une ordonnance</div>
+      <div class="cmd-options">
+        <div class="cmd-option" (click)="fermerModal(); afficherToast('📷 Caméra activée…')">
+          <div class="cmd-option-icon scan-icon">📷</div>
+          <div class="cmd-option-info">
+            <div class="cmd-option-title">Prendre une photo</div>
+            <div class="cmd-option-sub">Ouvrir la caméra et photographier votre ordonnance</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+        <div class="cmd-option" (click)="fermerModal(); afficherToast('🖼️ Galerie ouverte…')">
+          <div class="cmd-option-icon galerie-icon">🖼️</div>
+          <div class="cmd-option-info">
+            <div class="cmd-option-title">Importer depuis la galerie</div>
+            <div class="cmd-option-sub">Choisir une photo dans votre galerie</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+      <div class="ia-note">
+        ✨ <strong>IA activée</strong> — Les médicaments, doses et quantités sont reconnus automatiquement
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL COMMANDE ══ -->
+  <div class="modal-overlay" [class.open]="modalOuvert === 'commande'" (click)="fermerModal()">
+    <div class="modal-sheet" (click)="$event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">💊 Comment commander ?</div>
+      <div class="cmd-options">
+        <div class="cmd-option" (click)="ouvrirModal('scan')">
+          <div class="cmd-option-icon scan-icon">📄</div>
+          <div class="cmd-option-info">
+            <div class="cmd-option-title">Scanner une ordonnance</div>
+            <div class="cmd-option-sub">L'IA reconnaît vos médicaments automatiquement</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+        <div class="cmd-option" (click)="fermerModal(); afficherToast('📸 Photo du médicament…')">
+          <div class="cmd-option-icon galerie-icon">📸</div>
+          <div class="cmd-option-info">
+            <div class="cmd-option-title">Photo du médicament</div>
+            <div class="cmd-option-sub">Photographiez la boîte ou l'emballage</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+        <div class="cmd-option" (click)="ouvrirModal('medicament')">
+          <div class="cmd-option-icon med-icon">💊</div>
+          <div class="cmd-option-info">
+            <div class="cmd-option-title">Nom et dosage du médicament</div>
+            <div class="cmd-option-sub">Saisissez directement le nom et le dosage</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL MÉDICAMENT ══ -->
+  <div class="modal-overlay" [class.open]="modalOuvert === 'medicament'" (click)="fermerModal()">
+    <div class="modal-sheet" (click)="$event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">💊 Nom et dosage</div>
+      <div style="padding: 0 20px;">
+        <div class="med-input-group">
+          <div class="med-input-label">Nom du médicament</div>
+          <input
+            class="med-input"
+            type="text"
+            placeholder="Ex: Paracétamol, Amoxicilline…"
+            [(ngModel)]="nomMedicament"
+          />
+        </div>
+        <div class="med-input-group">
+          <div class="med-input-label">Dosage</div>
+          <input
+            class="med-input"
+            type="text"
+            placeholder="Ex: 500mg, 1000mg…"
+            [(ngModel)]="dosageMedicament"
+          />
+        </div>
+        <div class="med-input-group">
+          <div class="med-input-label">Quantité</div>
+          <input
+            class="med-input"
+            type="number"
+            placeholder="Ex: 1, 2, 3…"
+            [(ngModel)]="quantiteMedicament"
+          />
+        </div>
+        <button class="med-btn" (click)="validerMedicament()">
+          ✅ Valider la commande
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL GARDE ══ -->
+  <div class="modal-overlay" [class.open]="modalOuvert === 'garde'" (click)="fermerModal()">
+    <div class="modal-sheet" (click)="$event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">🏥 Pharmacies de garde</div>
+      <div class="garde-note">
+        🕐 <strong>Nuit du 31/03 au 01/04 2026</strong> — 5 pharmacies ouvertes près de vous
+      </div>
+      <div class="garde-list">
+        <div class="garde-item" *ngFor="let ph of pharmaciesGarde"
+          (click)="fermerModal(); afficherToast('📍 Itinéraire vers ' + ph.nom + '…')">
+          <div class="garde-badge">{{ ph.emoji }}</div>
+          <div class="garde-info">
+            <div class="garde-name">{{ ph.nom }}</div>
+            <div class="garde-addr">{{ ph.adresse }}</div>
+            <div class="garde-meta">
+              <span class="garde-dist">📍 {{ ph.distance }}</span>
+              <span>{{ ph.tel }}</span>
+            </div>
+          </div>
+          <div class="garde-right">
+            <div class="garde-open" *ngIf="ph.ouvert">Ouverte</div>
+            <div class="garde-closed" *ngIf="!ph.ouvert">Fermée</div>
+            <div class="garde-time">{{ ph.temps }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="garde-map-btn">
+        <button class="btn-carte" (click)="fermerModal(); afficherToast('🗺️ Carte des pharmacies…')">
+          🗺️ Voir sur la carte
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL POSITION ══ -->
+  <div class="modal-overlay" [class.open]="positionModalOuvert" (click)="fermerPosition()">
+    <div class="modal-sheet position-sheet" (click)="$event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title position-title">VOTRE POSITION</div>
+      <div class="position-map">
+        <iframe
+          width="100%"
+          height="100%"
+          style="border:0; border-radius: 16px;"
+          loading="lazy"
+          allowfullscreen
+          [src]="'https://www.google.com/maps?q=' + position.latitude + ',' + position.longitude + '&z=16&output=embed'">
+        </iframe>
+        <div class="position-pin">📍</div>
+      </div>
+      <div class="position-adresse">
+        <div class="position-rue">{{ position.adresse }}</div>
+        <div class="position-quartier">{{ position.quartier }}</div>
+      </div>
+      <div class="position-options">
+        <div class="position-option" (click)="enregistrerPosition()">
+          <span class="position-icon">🔖</span>
+          <span class="position-label">Enregistrer la position pour une utilisation ultérieure</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="position-option" (click)="partagerPosition()">
+          <span class="position-icon">↗️</span>
+          <span class="position-label">Partager la position</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="position-option" (click)="modifierPosition()">
+          <span class="position-icon">✏️</span>
+          <span class="position-label">Modifier votre position</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TOAST ══ -->
+  <div class="toast-msg" [class.visible]="toastVisible">{{ toastMessage }}</div>
+
+  <!-- ══ TOPBAR ══ -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">Pharma<span>Flow</span></div>
+      <div class="brand-location" (click)="ouvrirPosition()">
+        <span>📍</span>
+        <strong>Cocody, Abidjan</strong>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn" (click)="afficherToast('🔔 3 notifications')">
+        🔔
+        <div class="notif-count">3</div>
+      </div>
+      <div class="menu-btn" (click)="switchTab('profil')">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONTENT ══ -->
+  <div class="main-content">
+
+    <!-- ════ SCREEN HOME ════ -->
+    <div *ngIf="tab === 'home'" class="screen">
+
+      <div class="section-title">En cours</div>
+      <div class="order-live">
+        <div class="order-live-header">
+          <div class="order-live-title">
+            <div class="live-dot"></div>
+            Livraison active
+          </div>
+          <span class="order-live-id">#CMD-2847</span>
+        </div>
+        <div class="order-live-body">
+          <div class="order-progress">
+            <div class="op-step" *ngFor="let step of etapes; let i = index">
+              <div class="op-dot" [class.done]="step.done" [class.active]="step.active">
+                {{ step.done ? '✓' : step.emoji }}
+              </div>
+              <div class="op-lbl" [class.active]="step.active">{{ step.label }}</div>
+              <div class="op-line" [class.done]="step.done" *ngIf="i < etapes.length - 1"></div>
+            </div>
+          </div>
+          <div class="order-eta">
+            <div class="eta-info">
+              Arrivée dans <strong>8 min</strong><br>
+              <span class="eta-sub">Konan K. · ★ 4.9</span>
+            </div>
+            <button class="track-btn" (click)="switchTab('suivi')">
+              <span class="track-pin">📍</span> Suivre
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:16px">Services</div>
+      <div class="main-grid">
+        <div class="main-card card-scan" (click)="ouvrirModal('scan')">
+          <div class="main-card-inner">
+            <div>
+              <div class="badge-pill">✨ IA</div>
+              <div class="main-card-label">Scan ordonnance</div>
+              <div class="main-card-sub">Reconnaissance auto</div>
+            </div>
+            <div class="main-card-emoji">📄</div>
+          </div>
+        </div>
+        <div class="main-card card-commande" (click)="ouvrirModal('commande')">
+          <div class="badge-promo">RAPIDE</div>
+          <div class="main-card-inner">
+            <div>
+              <div class="main-card-label">Nouvelle<br>commande</div>
+              <div class="main-card-sub">3 modes disponibles</div>
+            </div>
+            <div class="main-card-emoji">💊</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-grid">
+        <div class="sub-card" (click)="ouvrirModal('garde')">
+          <div class="sub-icon garde-sub">🏥</div>
+          <div class="sub-label">Pharmacies<br>de garde</div>
+        </div>
+        <div class="sub-card" (click)="afficherToast('📋 Mes ordonnances…')">
+          <div class="sub-icon ordo-sub">📋</div>
+          <div class="sub-label">Mes<br>ordonnances</div>
+        </div>
+        <div class="sub-card" (click)="switchTab('suivi')">
+          <div class="sub-icon suivi-sub">📍</div>
+          <div class="sub-label">Suivi<br>livraison</div>
+        </div>
+        <div class="sub-card" (click)="afficherToast('👤 Mon profil…')">
+          <div class="sub-icon compte-sub">👤</div>
+          <div class="sub-label">Mon<br>compte</div>
+        </div>
+      </div>
+
+      <div class="search-wrap" (click)="afficherToast('🔍 Rechercher un médicament…')">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <span class="search-placeholder">Chercher un médicament…</span>
+          <div class="search-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:16px">Pharmacies proches</div>
+      <div class="nearby-list">
+        <div class="nearby-item" *ngFor="let ph of pharmaciesProches"
+          (click)="afficherToast('🏥 ' + ph.nom + ' sélectionnée')">
+          <div class="nearby-icon">{{ ph.emoji }}</div>
+          <div class="nearby-info">
+            <div class="nearby-name">{{ ph.nom }}</div>
+            <div class="nearby-addr">{{ ph.adresse }}</div>
+            <div class="nearby-open" *ngIf="ph.ouvert">{{ ph.horaire }}</div>
+            <div class="nearby-closed" *ngIf="!ph.ouvert">Fermée</div>
+          </div>
+          <div class="nearby-time">
+            {{ ph.distance }}<br>
+            <span class="nearby-sub">{{ ph.temps }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:16px">Offres du moment</div>
+      <div class="promo-scroll">
+        <div class="promo-card" *ngFor="let promo of promos" (click)="afficherToast(promo.toast)">
+          <div class="promo-overlay">
+            <div class="promo-tag" [style.color]="promo.couleur">{{ promo.tag }}</div>
+            <div class="promo-title">{{ promo.titre }}</div>
+          </div>
+          <div class="promo-emoji">{{ promo.emoji }}</div>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ════ SCREEN SUIVI ════ -->
+    <div *ngIf="tab === 'suivi'" class="screen">
+      <div class="screen-header">
+        <button class="back-btn" (click)="switchTab('home')">← Retour</button>
+        <div class="screen-title">Suivi GPS 📍</div>
+        <div class="screen-sub">#CMD-2847 · En temps réel</div>
+      </div>
+      <div class="suivi-etapes">
+        <div class="suivi-etapes-header">
+          <div class="live-label"><div class="live-dot"></div> En direct</div>
+          <span class="mise-a-jour">Mis à jour il y a 3s</span>
+        </div>
+        <div class="order-progress">
+          <div class="op-step" *ngFor="let step of etapes; let i = index">
+            <div class="op-dot" [class.done]="step.done" [class.active]="step.active">
+              {{ step.done ? '✓' : step.emoji }}
+            </div>
+            <div class="op-lbl" [class.active]="step.active">{{ step.label }}</div>
+            <div class="op-line" [class.done]="step.done" *ngIf="i < etapes.length - 1"></div>
+          </div>
+        </div>
+      </div>
+      <div class="map-grande">
+        <div class="map-bg">
+          <div class="map-route-line"></div>
+          <div class="map-pin" style="left:12%;top:32%;font-size:26px;">🛵</div>
+          <div class="map-pin" style="right:15%;top:40%;font-size:22px;animation-delay:.8s">📍</div>
+        </div>
+        <div class="map-eta-badge">ETA <strong>8 min</strong></div>
+      </div>
+      <div class="livreur-card">
+        <div class="livreur-header">
+          <div class="livreur-avatar">🧑🏾</div>
+          <div class="livreur-info">
+            <div class="livreur-name">Konan Kouassi</div>
+            <div class="livreur-note">★ 4.9 <span class="livreur-avis">(127 livraisons)</span></div>
+            <div class="livreur-moto">🛵 Honda CB125F</div>
+          </div>
+          <div class="livreur-actions">
+            <button class="btn-appel" (click)="afficherToast('📞 Appel en cours…')">📞</button>
+            <button class="btn-chat" (click)="afficherToast('💬 Chat ouvert…')">💬</button>
+          </div>
+        </div>
+        <div class="livreur-commande">
+          <div class="livreur-items">
+            💊 Doliprane 1000mg × 2<br>
+            <span class="livreur-items-sub">Amoxicilline 500mg × 1</span>
+          </div>
+          <div class="livreur-prix">4 500 F</div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ════ SCREEN HISTORIQUE ════ -->
+    <div *ngIf="tab === 'historique'" class="screen">
+      <div class="screen-header">
+        <div class="screen-title">Historique 📋</div>
+      </div>
+      <div class="histo-list">
+        <div class="histo-item" *ngFor="let cmd of historique"
+          [class.active-cmd]="cmd.statut === 'En livraison'"
+          (click)="cmd.statut === 'En livraison' ? switchTab('suivi') : afficherToast('🔄 Renouveler cette commande ?')">
+          <div class="histo-header">
+            <span class="histo-id">{{ cmd.numero }}</span>
+            <span class="histo-badge"
+              [class.badge-en-cours]="cmd.statut === 'En livraison'"
+              [class.badge-livree]="cmd.statut === 'Livrée'">
+              {{ cmd.statut === 'En livraison' ? '🛵 En livraison' : '✅ Livrée' }}
+            </span>
+          </div>
+          <div class="histo-pharmacie">{{ cmd.pharmacie }}</div>
+          <div class="histo-items">💊 {{ cmd.items }}</div>
+          <div class="histo-footer">
+            <span class="histo-date">{{ cmd.date }}</span>
+            <span class="histo-prix">{{ cmd.prix }}</span>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ════ SCREEN PROFIL ════ -->
+    <div *ngIf="tab === 'profil'" class="screen">
+      <div class="profil-header">
+        <div class="profil-avatar">👤</div>
+        <div class="profil-nom">{{ infosPersonnelles.prenom }} {{ infosPersonnelles.nom }}</div>
+        <div class="profil-email">{{ infosPersonnelles.mail }}</div>
+      </div>
+      <div class="profil-menu">
+
+        <div class="profil-item" (click)="ouvrirProfil()">
+          <span class="profil-item-icon">👤</span>
+          <span class="profil-item-label">Informations personnelles</span>
+          <span class="profil-item-arrow">{{ profilOuvert ? '▼' : '›' }}</span>
+        </div>
+
+        <div class="infos-panel" *ngIf="profilOuvert">
+          <div class="info-row">
+            <span class="info-label">Nom</span>
+            <span class="info-value">{{ infosPersonnelles.nom }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Prénom</span>
+            <span class="info-value">{{ infosPersonnelles.prenom }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Numéro</span>
+            <div class="info-editable">
+              <input *ngIf="modifierTel" [(ngModel)]="telTemp" class="info-input" type="tel" placeholder="Votre numéro" />
+              <span *ngIf="!modifierTel" class="info-value">{{ infosPersonnelles.telephone }}</span>
+              <span class="modifier-btn" *ngIf="!modifierTel" (click)="activerModifTel()">modifier</span>
+              <span class="sauver-btn" *ngIf="modifierTel" (click)="sauvegarderTel()">sauver</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Mail</span>
+            <div class="info-editable">
+              <input *ngIf="modifierMail" [(ngModel)]="mailTemp" class="info-input" type="email" placeholder="Votre email" />
+              <span *ngIf="!modifierMail" class="info-value">{{ infosPersonnelles.mail }}</span>
+              <span class="modifier-btn" *ngIf="!modifierMail" (click)="activerModifMail()">modifier</span>
+              <span class="sauver-btn" *ngIf="modifierMail" (click)="sauvegarderMail()">sauver</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profil-item" (click)="toggleAdresses()">
+          <span class="profil-item-icon">📍</span>
+          <span class="profil-item-label">Mes adresses</span>
+          <span class="profil-item-arrow">{{ adressesOuvert ? '▼' : '›' }}</span>
+        </div>
+
+        <div class="infos-panel" *ngIf="adressesOuvert">
+          <div class="info-row adresse-option" (click)="afficherToast('📍 Ajouter un lieu…')">
+            <span class="adresse-icon">➕</span>
+            <span class="adresse-label">Ajouter un lieu</span>
+            <span class="adresse-arrow">›</span>
+          </div>
+          <div class="info-row adresse-option" (click)="afficherToast('✏️ Modifier le lieu…')">
+            <span class="adresse-icon">✏️</span>
+            <span class="adresse-label">Modifier le lieu</span>
+            <span class="adresse-arrow">›</span>
+          </div>
+          <div class="info-row adresse-option" (click)="afficherToast('📌 Modifier l adresse…')">
+            <span class="adresse-icon">📌</span>
+            <span class="adresse-label">Modifier l'adresse</span>
+            <span class="adresse-arrow">›</span>
+          </div>
+          <div class="info-row adresse-option" (click)="afficherToast('💬 Laisser un commentaire…')">
+            <span class="adresse-icon">💬</span>
+            <span class="adresse-label">Laisser un commentaire</span>
+            <span class="adresse-arrow">›</span>
+          </div>
+        </div>
+
+        <div class="profil-item" (click)="togglePaiement()">
+          <span class="profil-item-icon">💳</span>
+          <span class="profil-item-label">Mode de paiement</span>
+          <span class="profil-item-arrow">{{ paiementOuvert ? '▼' : '›' }}</span>
+        </div>
+
+        <div class="infos-panel" *ngIf="paiementOuvert">
+          <div class="paiement-option" *ngFor="let mp of moyensPaiement" (click)="afficherToast(mp.toast)">
+            <div class="paiement-logo" [style.background]="mp.bg">
+              <span class="paiement-emoji">{{ mp.emoji }}</span>
+            </div>
+            <div class="paiement-info">
+              <div class="paiement-nom">{{ mp.nom }}</div>
+              <div class="paiement-desc">{{ mp.desc }}</div>
+            </div>
+            <span class="adresse-arrow">›</span>
+          </div>
+        </div>
+
+        <div class="profil-item" *ngFor="let item of profilMenu.slice(3)" (click)="afficherToast(item.toast)">
+          <span class="profil-item-icon">{{ item.emoji }}</span>
+          <span class="profil-item-label">{{ item.label }}</span>
+          <span class="profil-item-arrow">›</span>
+        </div>
+
+        <div class="profil-date">
+          📅 Aujourd'hui, {{ dateAujourdhui }}
+        </div>
+
+        <div class="profil-item deconnexion" (click)="seDeconnecter()">
+          <span class="profil-item-icon">🚪</span>
+          <span class="profil-item-label deconnexion-label">Se déconnecter</span>
+        </div>
+
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ BOTTOM NAV ══ -->
+  <div class="bottom-nav">
+    <div class="nav-item" [class.active]="tab === 'home'" (click)="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-lbl">Accueil</span>
+    </div>
+    <div class="nav-item" [class.active]="tab === 'suivi'" (click)="switchTab('suivi')">
+      <div class="nav-icon-wrap">
+        <span class="nav-icon">📍</span>
+        <div class="nav-badge">1</div>
+      </div>
+      <span class="nav-lbl">Suivi</span>
+    </div>
+    <div class="nav-item" (click)="ouvrirModal('commande')">
+      <div class="nav-center-btn">➕</div>
+      <span class="nav-lbl" style="color:var(--emerald)">Commander</span>
+    </div>
+    <div class="nav-item" [class.active]="tab === 'historique'" (click)="switchTab('historique')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-lbl">Historique</span>
+    </div>
+    <div class="nav-item" [class.active]="tab === 'profil'" (click)="switchTab('profil')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-lbl">Profil</span>
+    </div>
+  </div>
+
+</div>
